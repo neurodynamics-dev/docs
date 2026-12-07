@@ -50,8 +50,8 @@ O que ele **não** tem e o Docs precisa:
 
 ### A. Fork completo
 
-Copiar o Cascadia para `neurodynamics-dev/docs`, traduzir e vestir a interface
-dele, e acrescentar os tipos e regras da NRO.
+Copiar o Cascadia para um repositório da NeuroDynamics, traduzir e vestir a
+interface dele, e acrescentar os tipos e regras da NRO.
 
 - A favor: um código só; todas as telas do Cascadia (BOM, 3D, grafo de
   versões) já prontas para o nível 4.
@@ -91,16 +91,16 @@ Reescrever o modelo no Supabase do SOMA, como evolução do módulo Arquivos.
 | Etapa | O que | Para quê |
 |---|---|---|
 | 0 | Subir a demonstração do Cascadia (`docker compose -f docker-compose.demo.yml up -d`) e navegar a ECO-000014 | Demonstração de branch, aprovação e release à equipe antes da discussão de telas |
-| 1 | Fork em `neurodynamics-dev/docs` (nome a decidir), com o módulo `cascadia-nro`: numeração `NRO-XXX-YYY-Z`, naturezas e ciclos de vida, workflows, "quem escreve não aprova", emissão no modelo do gerador DocNRO com registro de emissão | O motor com as regras da casa |
+| 1 | Fork do Cascadia num repositório próprio (nome a decidir; o `neurodynamics-dev/docs` é o da casca), com o módulo `cascadia-nro`: numeração `NRO-XXX-YYY-Z`, naturezas e ciclos de vida, workflows, "quem escreve não aprova", emissão no modelo do gerador DocNRO com registro de emissão | O motor com as regras da casa |
 | 2 | Piloto na interface nativa do Cascadia, com poucas pessoas (Qualidade e a equipe do Nebula) | Validar o modelo antes de escrever telas |
-| 3 | A casca NRO: as telas desenhadas em `docs.neurodynamics.dev` | Abertura para toda a equipe |
+| 3 | A casca NRO: as telas deste repositório, publicadas em `docs.neurodynamics.dev` (hoje sobre a API simulada) | Abertura para toda a equipe |
 | 4 | Integrações com o SOMA (abaixo) e a migração do módulo Arquivos | Um lugar só |
 
 ### O que vai no módulo `cascadia-nro` e o que toca o núcleo
 
 | Peça | Onde | Ponto de extensão |
 |---|---|---|
-| Emissão por cópia no modelo DocNRO (legenda de autenticação, marca diagonal, folha de controle) e registro de emissão | módulo | rota nova (`registerRoutes`) com o gerador de `nro-docs/web/src/exportacao`, que roda também no Node |
+| Emissão por cópia no modelo DocNRO (legenda de autenticação, marca diagonal, folha de controle) e registro de emissão | módulo | rota nova (`registerRoutes`) com o gerador de `web/src/exportacao`, que roda também no Node |
 | Marcas OBSOLETE, PROPOSED, DRAFT, NOT APPROVED, VOID e WITHDRAWN | módulo | extensão `consumed` em `design.released`, como a de SUPERSEDED |
 | Regras de aprovação (workflows, quem escreve não aprova) | módulo | `ApprovalRegistry` (`beforeVote`) |
 | Aviso de revisão, ciência e treinamento no SOMA | módulo | extensão `consumed` + webhook para o SOMA |
