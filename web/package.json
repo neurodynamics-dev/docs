@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "ds": "node ../../../brand/scripts/distribuir.mjs ../projects/nro-docs/web/public"
+    "ds": "node ../../brand/scripts/distribuir.mjs ../docs/web/public"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",

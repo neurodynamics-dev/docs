@@ -39,6 +39,20 @@ com validação pelo código verificador, a pasta de mídia (evento, sessão de
 fotos, gravação) e o cadastro de autorizações de uso de imagem, um termo
 por pessoa.
 
+## Publicação
+
+O app sai em <https://docs.neurodynamics.dev> pelo GitHub Pages a cada push
+na `main` (`.github/workflows/publicar.yml`), sobre a API simulada: dados
+fictícios, sem login. Antes da primeira publicação, uma vez:
+
+1. Settings, Pages: a fonte **GitHub Actions** e o domínio personalizado
+   `docs.neurodynamics.dev`, com **Enforce HTTPS**.
+2. No DNS de `neurodynamics.dev`, na Cloudflare: o registro CNAME `docs`
+   apontando para `neurodynamics-dev.github.io`, sem proxy (nuvem cinza),
+   para o GitHub emitir o certificado.
+
+Os testes (`.github/workflows/testes.yml`) rodam a cada pull request.
+
 ## O canvas da primeira rodada
 
 Os rascunhos visuais da primeira rodada estão num canvas, privado até ser
