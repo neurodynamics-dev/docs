@@ -84,10 +84,10 @@ export function Casca() {
         Pular para o conteúdo
       </a>
       <div className="lt-topo-m">
-        <Link to="/" className="tm-simbolo" aria-label="Início do Docs">
-          <img src="/marca/icone-quadrado-branco.svg" alt="" width={26} height={26} />
+        <Link to="/" className="nd-signature" aria-label="Início do Docs">
+          <span className="nd-brand-name">NeuroDynamics </span>Docs
         </Link>
-        <span className="tm-app">Docs</span>
+
         <button type="button" className="tm-bt" onClick={() => setGaveta(g => !g)} aria-expanded={gaveta} aria-controls="menu-lateral" aria-label={gaveta ? 'Fechar o menu' : 'Abrir o menu'}>
           {gaveta ? <X strokeWidth={1.8} aria-hidden /> : <Menu strokeWidth={1.8} aria-hidden />}
         </button>
@@ -107,6 +107,13 @@ export function Casca() {
           <Outlet />
         </div>
       </main>
+      <footer className="nd-network" aria-label="NeuroDynamics">
+        <a href="https://neurodynamics.dev">NeuroDynamics</a>
+        <a href="https://selecao.neurodynamics.dev">Processo seletivo</a>
+        <a href="https://brand.neurodynamics.dev">Manual da marca</a>
+        <a href="https://membro.neurodynamics.dev">Portal do Membro</a>
+        <a href="mailto:hello@neurodynamics.dev">hello@neurodynamics.dev</a>
+      </footer>
       <BuscaRapida aberta={busca} aoFechar={() => setBusca(false)} aoEscolher={codigo => {
         setBusca(false);
         void navegar({ to: '/acervo/$codigo', params: { codigo } });

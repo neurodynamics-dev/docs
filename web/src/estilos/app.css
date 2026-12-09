@@ -617,3 +617,7 @@ ol.fases{list-style:none;margin:0;padding:0}
 .redline td:first-child{white-space:nowrap;color:var(--muted);font-size:12px}
 .redline .rl-de{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--bad) 65%,transparent)}
 .redline .rl-para{color:var(--ink);background:color-mix(in srgb,var(--ok) 7%,transparent)}
+
+@media(min-width:901px){ main + .nd-network{margin-inline-start:var(--lt-w)} }
+
+.lt-topo-m > .nd-signature { margin-inline-end:auto; min-height:44px; }

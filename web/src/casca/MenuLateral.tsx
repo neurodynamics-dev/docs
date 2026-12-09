@@ -156,8 +156,7 @@ export function MenuLateral({ recolhido, aoRecolher, aoAbrirBusca, aoTrocarPesso
       <div className="lt-topo">
         <Link to="/" className="lt-marca" aria-label="Início do Docs">
           <span className="lt-nome">
-            <img className="lt-imagotipo" src="/ds/marca/imagotipo-branco.webp" alt="NeuroDynamics" width={128} height={15} />
-            <span className="hd-tag">Docs</span>
+            <span className="nd-signature"><span className="nd-brand-name">NeuroDynamics </span>Docs</span>
           </span>
         </Link>
         <button type="button" className="lt-recolher" onClick={aoRecolher} aria-controls="menu-lateral" aria-expanded={!recolhido} aria-label={recolhido ? 'Abrir o menu' : 'Recolher o menu'} title={recolhido ? 'Abrir o menu' : 'Recolher o menu'}>
