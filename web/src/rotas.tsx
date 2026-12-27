@@ -96,9 +96,9 @@ export const rotaExportar = createRoute({
 export const rotaPedidos = createRoute({
   getParentRoute: () => raiz,
   path: '/mudancas/pedidos',
-  validateSearch: (s: Record<string, unknown>): { sel?: string } => {
+  validateSearch: (s: Record<string, unknown>): { sel?: string; vista?: 'lista' } => {
     const sel = texto(s.sel);
-    return sel ? { sel } : {};
+    return { ...(sel ? { sel } : {}), ...(s.vista === 'lista' ? { vista: 'lista' as const } : {}) };
   },
   component: Pedidos,
 });

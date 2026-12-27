@@ -1,4 +1,4 @@
-import type { DocsApi, FiltroAcervo, Mesa, NovoPedido, PainelQualidade, PedidoEmissao, ResultadoAcervo, Sessao, Validacao } from '../DocsApi';
+import type { DocsApi, FiltroAcervo, Mesa, NovoPedido, Triagem, PainelQualidade, PedidoEmissao, ResultadoAcervo, Sessao, Validacao } from '../DocsApi';
 import { ErroDocs } from '../DocsApi';
 import type { AutorizacaoImagem, Aviso, Emissao, Espaco, EstadoControlado, Item, ItemDetalhe, Natureza, OrdemMudanca, PastaMidia, PedidoMudanca, Pessoa, Projeto } from '../../dominio/tipos';
 import { ORDEM_NATUREZAS } from '../../dominio/estados';
@@ -326,6 +326,9 @@ export class CascadiaApi implements DocsApi {
   }
   async criarPedido(_: NovoPedido): Promise<PedidoMudanca> {
     return this.naoAinda('Abertura de Change Request');
+  }
+  async triarPedido(_: string, __: Triagem): Promise<PedidoMudanca> {
+    return this.naoAinda('Triagem de Change Request');
   }
   async emitir(_: PedidoEmissao): Promise<{ emissao: Emissao; pdf: Uint8Array }> {
     return this.naoAinda('Emissão de cópia autenticada');

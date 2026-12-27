@@ -1,0 +1,3 @@
+/* app.css desce para a camada antiga; o que é só do Docs e continua vai para docs.css, em telas */
+@import './app.css' layer(antigo);
+@import './docs.css' layer(telas);

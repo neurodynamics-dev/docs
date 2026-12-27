@@ -186,6 +186,8 @@ export interface PedidoMudanca {
   abertoPor: string;
   abertoEm: string;
   ordem?: string;
+  /** a triagem: quem decidiu, quando e, na recusa, por quê */
+  decisao?: { em: string; pessoa: string; motivo?: string };
 }
 
 export type EtapaOrdem = 'preparar' | 'revisar' | 'aprovar' | 'liberar';

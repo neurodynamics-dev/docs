@@ -1,0 +1,31 @@
+/* O que é só do Docs, com os tokens da biblioteca. */
+
+/* ---------- mapa das mudanças: o que vai dentro do cartão ---------- */
+.cr-vista{margin-bottom:var(--vao)}
+.cr-agora{display:flex;gap:14px;font-size:var(--t-menor)}
+.n-ramo-cartao>p{max-width:var(--medida);color:var(--tinta-2)}
+.n-ramo-cartao>*+*{margin-top:var(--e4)}
+.n-ramo-cartao .n-nota{margin-bottom:0}
+.cr-itens{list-style:none;margin-inline:0;padding:0;border-block:1px solid var(--linha)}
+.cr-itens li{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:4px 14px;align-items:center;min-height:40px;padding:6px 0;font-size:var(--t-menor)}
+.cr-itens li+li{border-top:1px solid var(--linha)}
+.cr-itens li>span:nth-child(2){color:var(--tinta-2);overflow-wrap:anywhere}
+.cr-rev{display:inline-flex;align-items:center;gap:6px;color:var(--tinta-3)}
+.cr-rev b{padding:1px 7px;border-radius:var(--raio-p);background:var(--acento-fundo);color:var(--acento);font-weight:550}
+.cr-rev svg{width:14px;height:14px}
+.cr-fatos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin-inline:0;margin-bottom:0}
+.cr-fatos dt{font-size:var(--t-menor);color:var(--tinta-3)}
+.cr-fatos dd{margin:0}
+.cr-assinaturas{display:grid;gap:10px;font-size:var(--t-menor)}
+.cr-assinaturas ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;margin:0;padding:0;list-style:none}
+.cr-assinaturas li{display:flex;align-items:center;gap:10px;min-height:44px}
+.cr-assinaturas li>span:nth-child(2){flex:1;min-width:0;font-weight:500}
+.cr-assinaturas small{display:block;font-weight:400;color:var(--tinta-3)}
+.cr-recusa{display:flex;flex-wrap:wrap;gap:8px}
+.cr-recusa label{flex:0 0 100%;font-size:var(--t-menor);font-weight:550}
+.cr-recusa input{flex:1 1 240px;min-width:0}
+@media (max-width:760px){
+  .cr-itens li{grid-template-columns:minmax(0,1fr) auto}
+  .cr-itens li>span:nth-child(2){grid-column:1/-1;grid-row:2}
+  .cr-fatos,.cr-assinaturas ul{grid-template-columns:minmax(0,1fr)}
+}
