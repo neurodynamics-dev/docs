@@ -29,3 +29,6 @@
   .cr-itens li>span:nth-child(2){grid-column:1/-1;grid-row:2}
   .cr-fatos,.cr-assinaturas ul{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ---------- recortes: a contagem acompanha a cor do botão ligado ---------- */
+.chip.on>.n{color:inherit}
