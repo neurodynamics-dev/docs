@@ -1,7 +1,7 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useApi } from './contexto';
-import type { ArquivoEnviado, FiltroAcervo, NovaPasta, NovoPedido, PedidoEmissao } from './DocsApi';
+import type { ArquivoEnviado, FiltroAcervo, NovaPasta, NovoPedido, PedidoEmissao, Triagem } from './DocsApi';
 import type { Pessoa } from '../dominio/tipos';
 
 /* As consultas que as telas usam. Uma chave por recurso; as mutações
@@ -180,6 +180,12 @@ export function useCriarPedido() {
   const api = useApi();
   const recarregar = useRecarregarTudo();
   return useMutation({ mutationFn: (p: NovoPedido) => api.criarPedido(p), onSuccess: recarregar });
+}
+
+export function useTriar() {
+  const api = useApi();
+  const recarregar = useRecarregarTudo();
+  return useMutation({ mutationFn: (t: { codigo: string; triagem: Triagem }) => api.triarPedido(t.codigo, t.triagem), onSuccess: recarregar });
 }
 
 export function useEmitir() {

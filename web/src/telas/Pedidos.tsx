@@ -5,21 +5,24 @@ import type { PedidoMudanca } from '../dominio/tipos';
 import { DEFINE_ESTADO_PEDIDO, ESTADOS_PEDIDO } from '../dominio/estados';
 import { CRITERIOS_IMPACTO, DEFINE_CR, RESPOSTAS, RITOS, sugerirRito } from '../dominio/rito';
 import { dataHora, numero, quando } from '../dominio/datas';
+import { Recorte } from '../nro';
 import { Cabecalho, Cartao, cx, ErroTela, PillDef, SectionNav, Spec, Vazio } from '../ui/base';
 import { Dica } from '../ui/dica';
 import { FluxoPedido } from '../ui/grafos';
 import { Carregando, ComCodigos, LinkCodigo, useAgora } from './comum';
+import { MapaPedidos } from './MapaPedidos';
 
 /* Change Requests: a entrada das mudanças. Qualquer pessoa abre um CR;
    a triagem (Qualidade e Owner do item) aceita, junta a uma CO aberta
-   ou recusa, sempre com o motivo registrado. */
+   ou recusa, sempre com o motivo registrado. O mapa mostra as mudanças em
+   curso como ramos; a lista, todos os CR com o detalhe ao lado. */
 
 const rota = getRouteApi('/mudancas/pedidos');
 type Grupo = 'triagem' | 'decididos' | 'todos';
 const ESTREITO = '(max-width: 1180px)';
 
 export function Pedidos() {
-  const { sel } = rota.useSearch();
+  const { sel, vista } = rota.useSearch();
   const navegar = rota.useNavigate();
   const q = usePedidos();
   const agora = useAgora();
@@ -35,14 +38,13 @@ export function Pedidos() {
   const escolhido = todos.find(p => p.codigo === sel);
 
   const escolher = (codigo: string) => {
-    void navegar({ search: { sel: sel === codigo ? undefined : codigo }, replace: true });
+    void navegar({ search: { vista, sel: sel === codigo ? undefined : codigo }, replace: true });
     if (window.matchMedia(ESTREITO).matches) setTimeout(() => document.getElementById('pedido-detalhe')?.scrollIntoView({ behavior: 'smooth' }), 60);
   };
 
   return (
     <>
       <Cabecalho
-        eyebrow="Mudanças"
         titulo="Change Requests"
         dica={DEFINE_CR}
         acoes={
@@ -51,6 +53,10 @@ export function Pedidos() {
           </Link>
         }
       />
+      <div className="cr-vista">
+        <Recorte rotulo="Visualização" atual={vista ?? 'mapa'} onMudar={v => void navegar({ search: { sel, ...(v === 'lista' ? { vista: 'lista' as const } : {}) }, replace: true })} itens={[{ k: 'mapa', rotulo: 'Mapa' }, { k: 'lista', rotulo: 'Lista' }]} />
+      </div>
+      {vista !== 'lista' ? <MapaPedidos pedidos={todos} aberto={sel} abrir={codigo => void navegar({ search: { sel: codigo }, replace: true, resetScroll: false })} /> : <>
       <SectionNav<Grupo>
         rotulo="Change Requests"
         atual={grupo}
@@ -107,6 +113,7 @@ export function Pedidos() {
           {escolhido ? <Detalhe p={escolhido} /> : <Estados />}
         </aside>
       </div>
+      </>}
     </>
   );
 }

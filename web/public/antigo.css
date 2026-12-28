@@ -1,0 +1,6 @@
+/* As folhas de antes, abaixo da biblioteca. Some uma linha a cada tela
+   que deixa de usá-las; no fim, este arquivo e public/ds saem juntos. */
+@layer base,antigo,tokens,blocos,padroes,casca,telas,utilidades;
+@import url('/ds/tokens.css') layer(antigo);
+@import url('/ds/neuro.css') layer(antigo);
+@import url('/ds/select.css') layer(antigo);

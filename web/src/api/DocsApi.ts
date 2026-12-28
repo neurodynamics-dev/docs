@@ -75,6 +75,9 @@ export interface NovoPedido {
   respostas: RespostaImpacto[];
 }
 
+/** A decisão da triagem sobre um Change Request. */
+export type Triagem = { decisao: 'aceitar' } | { decisao: 'juntar'; ordem: string } | { decisao: 'recusar'; motivo: string };
+
 export interface PedidoEmissao {
   item: string;
   revisao: string;
@@ -160,6 +163,8 @@ export interface DocsApi {
 
   pedidos(): Promise<PedidoMudanca[]>;
   criarPedido(p: NovoPedido): Promise<PedidoMudanca>;
+  /** Triagem, pela Qualidade ou pelo Owner do item: abre uma CO, junta a uma CO em Draft ou recusa com motivo. */
+  triarPedido(codigo: string, t: Triagem): Promise<PedidoMudanca>;
   ordens(): Promise<OrdemMudanca[]>;
   ordem(codigo: string): Promise<OrdemMudanca>;
   aprovarOrdem(codigo: string, a: { comentario: string; senha: string }): Promise<OrdemMudanca>;

@@ -7,6 +7,7 @@ import type {
   NovoPedido,
   PainelQualidade,
   PedidoEmissao,
+  Triagem,
   ResultadoAcervo,
   Sessao,
   Validacao,
@@ -33,7 +34,7 @@ import type {
 import { calcularControle, gerarVerificador, normalizarVerificador, proximaLetra, proximoNumero } from '../../dominio/codigos';
 import { data, dataHora, diasEntre } from '../../dominio/datas';
 import { conteudoDoControle, montarCarimbo, substitutaDe, type Carimbo } from '../../dominio/carimbo';
-import { SIGNIFICADOS, sugerirRito } from '../../dominio/rito';
+import { CRITERIOS_IMPACTO, RESPOSTAS, RITOS, SIGNIFICADOS, sugerirRito } from '../../dominio/rito';
 import { FUNCAO, prontaParaLiberar, resumoDaOrdem } from '../../dominio/ordem';
 import { ESTADOS, ESTADOS_ORDEM, ORDEM_NATUREZAS } from '../../dominio/estados';
 import { propostaNaOrdem, semCheckin, semCheckout, semSubmissao } from '../../dominio/edicao';
@@ -486,6 +487,74 @@ export class SimuladaApi implements DocsApi {
     this.registrar(item.codigo, { em: novo.abertoEm, pessoa: novo.abertoPor, texto: `abriu o ${novo.codigo}`, ref: novo.codigo });
     this.salvar();
     return novo;
+  }
+
+  async triarPedido(codigo: string, t: Triagem): Promise<PedidoMudanca> {
+    await this.pausa();
+    const p = this.mundo.pedidos.find(x => x.codigo === codigo);
+    if (!p) throw new ErroDocs(`${codigo}: Change Request inexistente.`, 'nao-encontrado');
+    const eu = this.eu();
+    const itens = [p.item, ...p.itensJunto].map(c => this.achar(c));
+    if (!eu.funcoes.includes('qualidade') && itens[0]!.dono !== eu.id) throw new ErroDocs('Triagem somente pela Qualidade ou pelo Owner do item.', 'proibido');
+    if (p.estado !== 'em-triagem') throw new ErroDocs(`${codigo} já decidido.`, 'proibido');
+    const em = this.agora();
+    if (t.decisao === 'recusar') {
+      const motivo = t.motivo.trim();
+      if (motivo.length < 10) throw new ErroDocs('Motivo da recusa: mínimo de 10 caracteres.');
+      p.estado = 'recusado';
+      p.decisao = { em, pessoa: eu.id, motivo };
+      this.registrar(p.item, { em, pessoa: eu.id, texto: `recusou o ${codigo}: ${motivo}`, ref: codigo });
+      this.salvar();
+      return p;
+    }
+
+    let o: OrdemMudanca;
+    if (t.decisao === 'juntar') {
+      o = this.ordemDe(t.ordem);
+      if (o.estado !== 'em-preparacao' || o.lock) throw new ErroDocs(`${o.codigo}: Change Request novo somente em Draft e sem lock.`, 'proibido');
+      o.origem.push(codigo);
+      o.eventos.unshift({ em, pessoa: eu.id, texto: `juntou o ${codigo} a esta CO` });
+      p.estado = 'juntado';
+    } else {
+      const papeis: Record<OrdemMudanca['aprovacoes'][number]['funcao'], string> = {
+        dona: itens[0]!.dono,
+        revisor: D.PESSOAS.find(x => x.funcoes.includes('revisao') && x.id !== itens[0]!.dono)?.id ?? 'gabriela',
+        qualidade: 'ana',
+        comite: 'elisa',
+      };
+      o = {
+        codigo: proximoNumero('CO', this.mundo.ordens.map(x => x.codigo)),
+        titulo: p.titulo,
+        rito: p.rito,
+        estado: 'em-preparacao',
+        dona: itens[0]!.dono,
+        abertaEm: em,
+        origem: [codigo],
+        itens: [],
+        impacto: CRITERIOS_IMPACTO.map((c, i) => ({ pergunta: c.rotulo, resposta: `${RESPOSTAS.find(r => r.valor === p.respostas[i])?.rotulo ?? 'Sem resposta'}, pelo solicitante.` })),
+        aprovacoes: RITOS[p.rito].funcoes.map(funcao => ({ funcao, pessoa: papeis[funcao], tipo: funcao === 'revisor' ? ('parecer' as const) : ('aprovacao' as const), estado: 'pendente' as const })),
+        depois: [],
+        eventos: [{ em, pessoa: eu.id, texto: `abriu a CO a partir do ${codigo}` }],
+      };
+      this.mundo.ordens.unshift(o);
+      p.estado = 'aceito';
+    }
+    p.ordem = o.codigo;
+    p.decisao = { em, pessoa: eu.id };
+
+    // cada item ganha a cópia de trabalho dele no branch da CO
+    for (const item of itens) {
+      if (o.itens.some(x => x.codigo === item.codigo)) continue;
+      const outra = this.mundo.ordens.find(x => x !== o && aberta(x) && x.itens.some(i => i.codigo === item.codigo));
+      const para = proximaLetra(item.revisao);
+      o.itens.push({ codigo: item.codigo, de: item.revisao ?? '', para, resumo: p.titulo });
+      (this.mundo.revisoes[item.codigo] ??= []).unshift({ letra: para, estado: 'rascunho', ordem: o.codigo, proposta: true, resumo: p.titulo, iteracoes: [{ n: 1, pessoa: eu.id, em, nota: `Cópia de trabalho criada a partir da Rev. ${item.revisao}.` }] });
+      if (outra) o.conflito ??= { ordem: outra.codigo, item: item.codigo, texto: `A ${outra.codigo} também altera a ${item.codigo}. A que fizer o release depois passa a partir da revisão nova.` };
+      else Object.assign(item, { emOrdem: o.codigo, revisaoProposta: para });
+      this.registrar(item.codigo, { em, pessoa: eu.id, texto: `${t.decisao === 'juntar' ? 'juntou o' : 'aceitou o'} ${codigo} na ${o.codigo}`, ref: o.codigo });
+    }
+    this.salvar();
+    return p;
   }
 
   async ordens() {
